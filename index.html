@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎉 Happy Birthday Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Open Sans', sans-serif;
+      background: radial-gradient(circle at top, #ffe0f0, #ff66b2, #d62e9f);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      color: white;
+      text-align: center;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px 20px;
+      border-radius: 25px;
+      box-shadow: 0 10px 50px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+      max-width: 600px;
+      width: 90%;
+    }
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 32px;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px #ff0099;
+    }
+    input {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      width: 80%;
+      max-width: 320px;
+      margin-bottom: 10px;
+    }
+    button {
+      padding: 12px 25px;
+      background: #ff3399;
+      border: none;
+      color: white;
+      font-size: 18px;
+      border-radius: 10px;
+      margin-top: 15px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover { background: #e60073; }
+    #message {
+      margin-top: 30px;
+      font-size: 22px;
+      font-weight: bold;
+      text-shadow: 1px 1px #000;
+    }
+    #customMessage {
+      margin-top: 20px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #fff8e1;
+      white-space: pre-line;
+    }
+    .emoji {
+      font-size: 36px;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+      100% { transform: translateY(0); }
+    }
+    .confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+    @media screen and (max-width: 480px) {
+      h1 { font-size: 26px; }
+      #message { font-size: 20px; }
+      #customMessage { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="confetti" id="confetti"></canvas>
+  <div class="container">
+    <h1>🎂 Enter Your Name</h1>
+    <input type="text" id="nameInput" placeholder="Type your name here" />
+    <br />
+    <button onclick="generateMessage()">Generate 🎉</button>
+    <div id="message" class="emoji"></div>
+    <div id="customMessage"></div>
+    <audio id="song" src="https://www.bensound.com/bensound-music/bensound-romantic.mp3"></audio>
+  </div>
+  <script>
+    const confetti = document.getElementById("confetti");
+    const ctx = confetti.getContext("2d");
+    confetti.width = window.innerWidth;
+    confetti.height = window.innerHeight;
+
+    let particles = [];
+    const colors = ["#ff9ff3", "#feca57", "#ff6b6b", "#48dbfb", "#1dd1a1"];
+
+    function createParticles() {
+      particles = [];
+      for (let i = 0; i < 150; i++) {
+        particles.push({
+          x: Math.random() * confetti.width,
+          y: Math.random() * confetti.height,
+          radius: Math.random() * 6 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedX: Math.random() * 3 - 1.5,
+          speedY: Math.random() * 3 + 1,
+        });
+      }
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, confetti.width, confetti.height);
+      particles.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if (p.y > confetti.height) p.y = 0;
+      });
+    }
+
+    let animation;
+    function startConfetti() {
+      createParticles();
+      animation = setInterval(drawParticles, 30);
+    }
+
+    function stopConfetti() {
+      clearInterval(animation);
+      ctx.clearRect(0, 0, confetti.width, confetti.height);
+      particles = [];
+    }
+
+    function generateMessage() {
+      const name = document.getElementById("nameInput").value.trim().toLowerCase();
+      const message = document.getElementById("message");
+      const custom = document.getElementById("customMessage");
+      const song = document.getElementById("song");
+
+      if (name === "") {
+        message.textContent = "🎈 Please enter your name!";
+        custom.textContent = "";
+        stopConfetti();
+        return;
+      }
+
+      message.innerHTML = `🎉 Happy Birthday to you, <br><span style="color: #fff700">${capitalize(name)}</span>! 🎂`;
+      startConfetti();
+      song.play();
+      setTimeout(stopConfetti, 8000);
+
+      if (name === "shaguftha") {
+        custom.innerHTML = `Happy Birthday, Shaguftha! 💖
+
+May your June be as bright as your smile and your heart always guided by Allah's light. 
+
+Another year older, wiser, and more beautiful—inside and out.
+Have a blessed birthday, my lovely June queen! 💖`;
+      } else {
+        custom.textContent = "";
+      }
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    window.addEventListener("resize", () => {
+      confetti.width = window.innerWidth;
+      confetti.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
